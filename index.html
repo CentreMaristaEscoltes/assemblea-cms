@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Assemblea CMS · Vot ponderat</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M11 17h26l4 8v15H7V25l4-8Z" fill="currentColor" opacity=".16"></path>
+              <path d="M13 14h22l6 11v16H7V25l6-11Zm1.8 3L11 24h26l-3.8-7H14.8Z" fill="currentColor"></path>
+              <path d="m18 13 5 5 9-10 3 3-12 13-8-8 3-3Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Assemblea CMS</h1>
+            <p>Panell de vot ponderat</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <span class="sync-pill" title="Aquesta demo es sincronitza entre pestanyes del mateix navegador">
+            <span class="dot"></span>
+            <span id="syncLabel">Local</span>
+          </span>
+          <button class="secondary-button" id="exportAllButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path></svg>
+            JSON
+          </button>
+          <button class="secondary-button" id="loadDemoButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v14H4Zm4-4 3-3 2 2 3-4 2 3"></path></svg>
+            Demo
+          </button>
+          <button class="ghost-button danger" id="resetButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2m-8 0 1 13h8l1-13"></path></svg>
+            Reinicia
+          </button>
+        </div>
+      </header>
+
+      <nav class="tabbar" aria-label="Seccions">
+        <button class="tab active" type="button" data-view="admin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>
+          Admin
+        </button>
+        <button class="tab" type="button" data-view="register">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"></path></svg>
+          Alta
+        </button>
+        <button class="tab" type="button" data-view="vote">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6M5 20h14"></path></svg>
+          Votar
+        </button>
+        <button class="tab" type="button" data-view="results">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"></path></svg>
+          Resultats
+        </button>
+      </nav>
+
+      <section class="summary-strip" aria-label="Resum">
+        <article>
+          <span class="metric" id="metricPolls">0</span>
+          <span>votacions</span>
+        </article>
+        <article>
+          <span class="metric" id="metricOpen">0</span>
+          <span>obertes</span>
+        </article>
+        <article>
+          <span class="metric" id="metricVoters">0</span>
+          <span>cens actiu</span>
+        </article>
+        <article>
+          <span class="metric" id="metricVotes">0</span>
+          <span>vots emesos</span>
+        </article>
+        <article>
+          <span class="metric" id="metricPending">0</span>
+          <span>altes pendents</span>
+        </article>
+      </section>
+
+      <main>
+        <section class="view active" id="adminView" aria-labelledby="adminTitle">
+          <div class="view-heading">
+            <div>
+              <h2 id="adminTitle">Panell d'administració</h2>
+              <p>Categories, cens, votacions i auditoria.</p>
+            </div>
+          </div>
+
+          <div class="admin-layout">
+            <aside class="stack">
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Categories i pes</h3>
+                  <span class="mini-status" id="weightHealth">0%</span>
+                </div>
+
+                <form id="categoryForm" class="stack-form">
+                  <div class="category-grid-head">
+                    <span>Categoria</span>
+                    <span>Pes</span>
+                    <span>Cens</span>
+                    <span>Pes/vot</span>
+                  </div>
+                  <div id="categoryGrid"></div>
+
+                  <div class="panel-foot">
+                    <label class="inline-toggle">
+                      <input id="registrationToggle" type="checkbox" checked />
+                      <span>Accepta noves altes</span>
+                    </label>
+                    <button class="primary-button" type="submit">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+                      Desa
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Alta manual</h3>
+                </div>
+
+                <form id="manualVoterForm" class="stack-form">
+                  <label>
+                    Nom i cognoms
+                    <input id="manualFullName" type="text" maxlength="120" required />
+                  </label>
+                  <label>
+                    Correu
+                    <input id="manualEmail" type="email" maxlength="160" required />
+                  </label>
+                  <label>
+                    Categoria
+                    <select id="manualCategory" required></select>
+                  </label>
+                  <button class="primary-button" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    Afegeix al cens
+                  </button>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Importació ràpida</h3>
+                </div>
+
+                <form id="bulkVoterForm" class="stack-form">
+                  <label>
+                    Línies `nom i cognoms;correu;categoria`
+                    <textarea id="bulkVoters" rows="8" placeholder="Anna Soler;anna@cms.cat;Categoria 1"></textarea>
+                  </label>
+                  <button class="secondary-button" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v14H4Zm4-4 3-3 2 2 3-4 2 3"></path></svg>
+                    Importa
+                  </button>
+                </form>
+              </section>
+            </aside>
+
+            <div class="stack">
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Registres pendents</h3>
+                  <span class="mini-status" id="pendingRequestsStatus">0</span>
+                </div>
+                <div class="row-list" id="requestList"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Nova votació</h3>
+                </div>
+
+                <form id="pollForm" class="stack-form">
+                  <div class="field-grid">
+                    <label>
+                      Títol
+                      <input id="pollTitle" type="text" maxlength="140" required />
+                    </label>
+                    <label>
+                      Tipus
+                      <select id="pollType">
+                        <option value="proposal">Sí / No / Abstenció</option>
+                        <option value="election">1 a 3 opcions + Abstenció</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <label>
+                    Descripció
+                    <textarea id="pollDescription" rows="3" maxlength="240" placeholder="Opcional"></textarea>
+                  </label>
+
+                  <div class="option-editor hidden" id="optionEditor">
+                    <div class="editor-head">
+                      <span>Opcions</span>
+                      <button class="icon-only" id="addOptionButton" type="button" title="Afegeix opció">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                      </button>
+                    </div>
+                    <div id="optionInputs"></div>
+                  </div>
+
+                  <div class="button-row">
+                    <button class="secondary-button" type="submit" value="draft">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v14H4Z"></path></svg>
+                      Esborrany
+                    </button>
+                    <button class="primary-button" type="submit" value="open">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 15 12 9 6"></path></svg>
+                      Crea i obre
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Centre de votacions</h3>
+                  <button class="secondary-button" id="closeAllButton" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"></path></svg>
+                    Tanca obertes
+                  </button>
+                </div>
+                <div class="row-list" id="pollList"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Cens de votants</h3>
+                  <input id="voterSearch" class="search-input" type="search" placeholder="Busca per nom, correu o token" />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Nom</th>
+                        <th>Correu</th>
+                        <th>Categoria</th>
+                        <th>Pes/vot</th>
+                        <th>Codi</th>
+                        <th>Estat</th>
+                        <th>Vots</th>
+                        <th>Accions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="voterTable"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <h3>Auditoria de vots</h3>
+                  <div class="button-row">
+                    <input id="auditSearch" class="search-input compact" type="search" placeholder="Busca vot, opció, categoria..." />
+                    <button class="secondary-button" id="exportAuditButton" type="button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path></svg>
+                      CSV
+                    </button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Votació</th>
+                        <th>Votant</th>
+                        <th>Categoria</th>
+                        <th>Opció</th>
+                        <th>Pes</th>
+                        <th>Data</th>
+                        <th>Comprovant</th>
+                      </tr>
+                    </thead>
+                    <tbody id="auditTable"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="registerView" aria-labelledby="registerTitle">
+          <div class="view-heading">
+            <div>
+              <h2 id="registerTitle">Alta de votant</h2>
+              <p>Entrada pública al cens.</p>
+            </div>
+          </div>
+
+          <div class="public-shell">
+            <section class="panel public-panel">
+              <div class="panel-head">
+                <h3>Sol·licitud</h3>
+                <span class="mini-status" id="registrationModeStatus">Obert</span>
+              </div>
+
+              <form id="requestForm" class="stack-form">
+                <label>
+                  Nom i cognoms
+                  <input id="requestFullName" type="text" maxlength="120" required />
+                </label>
+                <label>
+                  Correu
+                  <input id="requestEmail" type="email" maxlength="160" required />
+                </label>
+                <label>
+                  Categoria
+                  <select id="requestCategory" required></select>
+                </label>
+                <button class="primary-button" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                  Envia alta
+                </button>
+              </form>
+            </section>
+
+            <section class="panel public-panel">
+              <div class="panel-head">
+                <h3>Cua d'altes</h3>
+              </div>
+              <div id="registrationQueuePreview" class="summary-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="voteView" aria-labelledby="voteTitle">
+          <div class="view-heading">
+            <div>
+              <h2 id="voteTitle">Espai del votant</h2>
+              <p>Optimitzat per mòbil.</p>
+            </div>
+          </div>
+
+          <div class="vote-shell">
+            <section class="panel vote-panel">
+              <div class="panel-head">
+                <h3>Accés</h3>
+              </div>
+              <form class="access-form" id="accessForm">
+                <label>
+                  Codi personal
+                  <input id="tokenInput" type="text" autocomplete="one-time-code" placeholder="CMS-XXXX-XXXX" />
+                </label>
+                <button class="primary-button" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 15 12 9 6"></path></svg>
+                  Entra
+                </button>
+              </form>
+              <div id="voterIdentity" class="identity-strip"></div>
+            </section>
+
+            <section class="panel vote-panel">
+              <div class="panel-head">
+                <h3>Votacions obertes</h3>
+                <span class="mini-status" id="openPollStatus">0</span>
+              </div>
+              <div id="openPolls" class="vote-list"></div>
+            </section>
+
+            <section class="panel vote-panel">
+              <div class="panel-head">
+                <h3>Els meus vots</h3>
+                <button class="secondary-button" id="downloadVoterPdfButton" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path></svg>
+                  PDF
+                </button>
+              </div>
+              <div id="voterHistory" class="row-list compact"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="resultsView" aria-labelledby="resultsTitle">
+          <div class="view-heading">
+            <div>
+              <h2 id="resultsTitle">Resultats i recompte</h2>
+              <p>Pes per opció, categories i detall individual.</p>
+            </div>
+          </div>
+          <div id="resultsList" class="results-stack"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
